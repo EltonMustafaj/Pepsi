@@ -1,0 +1,433 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
+
+// Configuration
+const CONFIG = {
+    isMobile: () => window.innerWidth <= 768,
+    bubbleInterval: 500,
+    logoSize: { desktop: 250, mobile: 180 },
+    scrollLength: { desktop: 2500, mobile: 1500 }
+};
+
+// --- 1. HERO ANIMATION & PARALLAX ---
+const initHero = () => {
+    const tl = gsap.timeline();
+
+    // Starburst Animation
+    gsap.from(".starburst", {
+        scale: 0,
+        rotation: 0,
+        duration: 2,
+        ease: "power2.out"
+    });
+
+    gsap.to(".starburst", {
+        rotation: 360,
+        duration: 60,
+        repeat: -1,
+        ease: "none"
+    });
+
+    // Light Rays Animation
+    gsap.to(".ray", {
+        rotation: 360,
+        duration: 20,
+        repeat: -1,
+        ease: "none",
+        stagger: 0.5
+    });
+
+    // Background & Bubbles with pulse
+    tl.to(".bg-overlay", {
+        opacity: 0.8,
+        duration: 1.5,
+        ease: "power2.inOut"
+    })
+    // Logo Ring appears
+    .from(".logo-ring", {
+        scale: 0,
+        opacity: 0,
+        duration: 1.5,
+        ease: "back.out(1.7)"
+    }, "-=1.0")
+    // Logo Pop with 3D effect
+    .from("#hero-logo", {
+        scale: 0,
+        rotation: -180,
+        rotationY: 180,
+        duration: 2.5,
+        ease: "elastic.out(1, 0.4)",
+        transformOrigin: "center center"
+    }, "-=1.2")
+    // Slogan Reveal with advanced effects
+    .from(".word", {
+        y: 100,
+        opacity: 0,
+        rotationX: -90,
+        transformOrigin: "center bottom",
+        duration: 1,
+        stagger: {
+            each: 0.15,
+            ease: "power2.out"
+        },
+        ease: "back.out(2)",
+        onStart: function () {
+            this.targets().forEach(t => t.classList.add("filled"));
+        }
+    }, "-=0.8")
+    // Text glow effect
+    .to(".word", {
+        textShadow: "0 0 30px #004B93, 0 0 60px #004B93",
+        duration: 0.5,
+        stagger: 0.1
+    }, "-=0.5");
+
+    // Continuous floating for Logo with rotation
+    gsap.to("#hero-logo", {
+        y: 20,
+        rotation: 3,
+        duration: 2.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+    });
+
+    // Logo ring pulse
+    gsap.to(".logo-ring", {
+        scale: 1.15,
+        opacity: 0.6,
+        duration: 2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+    });
+
+    // Text shimmer effect
+    gsap.to(".word", {
+        backgroundPosition: "200% center",
+        duration: 3,
+        repeat: -1,
+        ease: "none",
+        stagger: {
+            each: 0.3,
+            repeat: -1
+        }
+    });
+
+    // Scroll indicator animation
+    gsap.to(".scroll-indicator", {
+        y: 10,
+        duration: 1.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: 2
+    });
+
+    gsap.to(".arrow-down", {
+        y: 5,
+        duration: 0.8,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: 2
+    });
+
+    // Mouse Parallax for Logo (Desktop only with throttling)
+    if (!CONFIG.isMobile()) {
+        let rafId = null;
+        const handleMouseMove = (e) => {
+            if (rafId) return;
+            
+            rafId = requestAnimationFrame(() => {
+                const { clientX, clientY } = e;
+                const xPos = (clientX / window.innerWidth - 0.5) * 30;
+                const yPos = (clientY / window.innerHeight - 0.5) * 30;
+
+                gsap.to("#hero-logo", {
+                    rotationY: xPos,
+                    rotationX: -yPos,
+                    duration: 1,
+                    ease: "power2.out"
+                });
+                
+                // Parallax for text
+                gsap.to(".word", {
+                    x: xPos * 0.3,
+                    y: yPos * 0.3,
+                    duration: 1,
+                    ease: "power2.out",
+                    stagger: 0.02
+                });
+                
+                // Light rays follow cursor
+                gsap.to(".light-rays", {
+                    x: xPos * 0.5,
+                    y: yPos * 0.5,
+                    duration: 2,
+                    ease: "power2.out"
+                });
+                
+                rafId = null;
+            });
+        };
+        
+        document.addEventListener("mousemove", handleMouseMove, { passive: true });
+        
+        // Add click ripple effect
+        document.getElementById("hero").addEventListener("click", (e) => {
+            const ripple = document.createElement("div");
+            ripple.className = "ripple-effect";
+            ripple.style.left = e.clientX + "px";
+            ripple.style.top = e.clientY + "px";
+            document.getElementById("hero").appendChild(ripple);
+            
+            gsap.to(ripple, {
+                scale: 50,
+                opacity: 0,
+                duration: 1.5,
+                ease: "power2.out",
+                onComplete: () => ripple.remove()
+            });
+        });
+    }
+};
+
+// --- PARTICLES SYSTEM ---
+const initParticles = () => {
+    const container = document.getElementById("particles-container");
+    if (!container) return;
+    
+    const createParticle = () => {
+        const particle = document.createElement("div");
+        particle.classList.add("particle");
+        
+        const size = Math.random() * 6 + 2;
+        const left = Math.random() * 100;
+        const delay = Math.random() * 2;
+        
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.left = `${left}%`;
+        particle.style.animationDelay = `${delay}s`;
+        
+        container.appendChild(particle);
+        
+        setTimeout(() => particle.remove(), 5000);
+    };
+    
+    // Create initial particles
+    for (let i = 0; i < 30; i++) {
+        setTimeout(createParticle, i * 100);
+    }
+    
+    // Keep creating particles
+    setInterval(createParticle, 300);
+};
+
+// --- BUBBLES SYSTEM ---
+const initBubbles = () => {
+    const container = document.getElementById("bubbles-container");
+    if (!container) return;
+    
+    let bubbleCount = 0;
+    const MAX_BUBBLES = 15; // Limit for performance
+    
+    const createBubble = () => {
+        if (bubbleCount >= MAX_BUBBLES) return;
+        
+        const bubble = document.createElement("div");
+        bubble.classList.add("bubble");
+        bubbleCount++;
+
+        // Randomize size and position
+        const size = Math.random() * 40 + 10; // 10px to 50px
+        const left = Math.random() * 100; // 0% to 100%
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${left}%`;
+
+        container.appendChild(bubble);
+
+        // Animate Rising
+        gsap.to(bubble, {
+            y: -window.innerHeight - 100,
+            x: "random(-50, 50)",
+            opacity: 0,
+            duration: Math.random() * 5 + 3,
+            ease: "sine.in",
+            onComplete: () => {
+                bubble.remove();
+                bubbleCount--;
+            }
+        });
+    };
+
+    // Create bubbles periodically (less frequently on mobile)
+    const interval = CONFIG.isMobile() ? 800 : CONFIG.bubbleInterval;
+    setInterval(createBubble, interval);
+};
+
+// --- 2. PREMIUM PRODUCT TRANSITION ---
+const initProducts = () => {
+    const section = document.getElementById("products");
+    const canBlue = document.getElementById("can-blue");
+    const canMax = document.getElementById("can-max");
+    const title = document.getElementById("product-title");
+    const desc = document.getElementById("product-desc");
+    const burst = document.querySelector(".burst-effect");
+    
+    // Null checks
+    if (!section || !canBlue || !canMax || !title || !desc || !burst) {
+        console.warn('Product elements not found');
+        return;
+    }
+
+    // Mobile adjustment for scroll length
+    const scrollLength = CONFIG.isMobile() ? "+=1500" : "+=2500";
+
+    const tl = gsap.timeline({
+        scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: scrollLength,
+            scrub: 1,
+            pin: true,
+        }
+    });
+
+    // Phase 1: Blue Exit
+    tl.to(canBlue, {
+        x: -200,
+        rotation: -45,
+        scale: 0.6,
+        opacity: 0,
+        filter: "blur(10px)",
+        duration: 1.5
+    })
+        // Phase 2: Atmosphere Change (Burst)
+        .to(section, {
+            backgroundColor: "#000000",
+            duration: 1.5
+        }, "<")
+        .to(burst, {
+            width: 800,
+            height: 800,
+            opacity: 0.4,
+            duration: 1,
+            ease: "power1.out"
+        }, "<")
+        .to(burst, {
+            opacity: 0,
+            duration: 0.5
+        })
+
+        // Phase 3: Text Switch
+        .to([title, desc], {
+            y: -50,
+            opacity: 0,
+            duration: 0.5,
+            onComplete: () => {
+                title.innerText = "MAKSIMUM ENERGJI";
+                desc.innerText = "Guxo për më shumë. Zero Sheqer.";
+                title.style.color = "#E32934";
+            }
+        }, "-=1")
+        .to([title, desc], {
+            y: 0,
+            opacity: 1,
+            scale: 1.1, // Slight pop
+            duration: 0.5,
+            ease: "back.out(1.7)"
+        })
+
+        // Phase 4: Max Entry
+        .to(canMax, {
+            x: 0,
+            opacity: 1,
+            rotation: 0,
+            scale: 1, // Standard size
+            duration: 1.5,
+            ease: "elastic.out(1, 0.5)"
+        }, "-=1");
+};
+
+// --- 3. DYNAMIC WAVE & GLASS ---
+const initLiquid = () => {
+    const waveFront = document.getElementById("wave-path");
+    const waveBack = document.getElementById("wave-path-back");
+    const glass = document.getElementById("glass-img");
+    
+    if (!waveFront || !waveBack || !glass) {
+        console.warn('Wave or glass elements not found');
+        return;
+    }
+    
+    // Front Wave
+    gsap.to(waveFront, {
+        scaleY: 1.3,
+        transformOrigin: "bottom",
+        duration: 2.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+    });
+
+    // Back Wave (Slower, off-sync)
+    gsap.to(waveBack, {
+        scaleY: 1.2,
+        transformOrigin: "bottom",
+        duration: 3.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: 0.5
+    });
+
+    // Glass Reveal
+    gsap.from(glass, {
+        scrollTrigger: {
+            trigger: "#experience",
+            start: "top center",
+            end: "bottom bottom",
+            toggleActions: "play none none reverse"
+        },
+        y: 150,
+        opacity: 0,
+        scale: 0.8,
+        duration: 1.5,
+        ease: "power3.out"
+    });
+};
+
+// --- INITIALIZATION ---
+const init = () => {
+    try {
+        initHero();
+        initParticles();
+        initBubbles();
+        initProducts();
+        initLiquid();
+    } catch (error) {
+        console.error('Initialization error:', error);
+    }
+};
+
+// Optimize resize handling
+let resizeTimer;
+window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        ScrollTrigger.refresh();
+    }, 250);
+});
+
+// Start when DOM is ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+} else {
+    init();
+}
