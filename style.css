@@ -513,14 +513,20 @@ nav:hover {
 
 /* Mobile: Fix can positioning */
 @media (max-width: 768px) {
-    #can-blue {
+    .can {
         position: absolute;
-        transform: translateX(0) translateZ(0);
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%) translateZ(0);
+        height: 280px;
+    }
+    
+    #can-blue {
+        z-index: 2;
     }
     
     #can-max {
-        position: absolute;
-        transform: translateX(150px) translateZ(0);
+        z-index: 1;
     }
 }
 
@@ -683,8 +689,10 @@ nav:hover {
     #products {
         height: auto;
         /* Let it grow */
-        min-height: 150vh; /* Më shumë hapësirë për scroll në mobile */
+        min-height: 120vh; /* Mjaft hapësirë për animacion të qetë */
         padding: 50px 0;
+        display: flex;
+        align-items: center;
     }
     
     /* Hardware acceleration për elementet e animuara */
@@ -711,13 +719,19 @@ nav:hover {
     }
 
     .product-visuals {
-        height: 400px;
+        height: 350px;
         margin-top: 30px;
         width: 100%;
+        position: relative;
     }
 
     .can {
         height: 280px;
+    }
+    
+    .product-info {
+        margin-bottom: 20px;
+        min-height: 120px; /* Reserve space për tekst */
     }
 
     /* Experience */

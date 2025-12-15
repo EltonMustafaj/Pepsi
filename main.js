@@ -297,68 +297,79 @@ const initProducts = () => {
 
     // MOBILE: Versioni i thjeshtë pa pinning
     if (isMobileDevice) {
-        // Animacion i thjeshtë me scroll trigger pa scrub
-        gsap.fromTo(canBlue, 
-            { x: 0, opacity: 1, scale: 1 },
-            {
-                x: -150,
-                opacity: 0,
-                scale: 0.8,
-                scrollTrigger: {
-                    trigger: section,
-                    start: "top center",
-                    end: "center center",
-                    scrub: 0.3,
-                }
-            }
-        );
+        // Set initial states
+        gsap.set(canBlue, { x: 0, opacity: 1, scale: 1 });
+        gsap.set(canMax, { x: 0, opacity: 0, scale: 0.8 });
         
-        gsap.fromTo(section,
-            { backgroundColor: "#004B93" },
-            {
-                backgroundColor: "#000000",
-                scrollTrigger: {
-                    trigger: section,
-                    start: "top center",
-                    end: "center center",
-                    scrub: 0.3,
-                }
-            }
-        );
-        
-        // Text change on scroll
-        ScrollTrigger.create({
-            trigger: section,
-            start: "top center",
-            onEnter: () => {
-                gsap.to([title, desc], {
-                    opacity: 0,
-                    duration: 0.3,
-                    onComplete: () => {
-                        title.innerText = "MAKSIMUM ENERGJI";
-                        desc.innerText = "Guxo për më shumë. Zero Sheqer.";
-                        title.style.color = "#E32934";
-                        gsap.to([title, desc], { opacity: 1, duration: 0.3 });
+        // Create a timeline for smoother transitions
+        const mobileTL = gsap.timeline({
+            scrollTrigger: {
+                trigger: section,
+                start: "top 70%", // Fill më herët
+                end: "bottom 30%", // Përfundon më vonë
+                scrub: 0.8, // Pak më smooth
+                markers: false, // Set to true për debugging
+                onUpdate: (self) => {
+                    // Update text në mesin e scroll-it
+                    if (self.progress > 0.35 && self.progress < 0.45) {
+                        if (title.innerText !== "MAKSIMUM ENERGJI") {
+                            title.innerText = "MAKSIMUM ENERGJI";
+                            desc.innerText = "Guxo për më shumë. Zero Sheqer.";
+                            title.style.color = "#E32934";
+                        }
                     }
-                });
-            },
-            once: true
+                }
+            }
         });
         
-        gsap.fromTo(canMax,
-            { x: 150, opacity: 0, scale: 0.8 },
-            {
-                x: 0,
-                opacity: 1,
-                scale: 1,
-                scrollTrigger: {
-                    trigger: section,
-                    start: "center center",
-                    end: "bottom center",
-                    scrub: 0.3,
-                }
-            }
-        );
+        // Faza 1: Blue exit (0-35%)
+        mobileTL.to(canBlue, {
+            x: -120,
+            opacity: 0,
+            scale: 0.6,
+            rotation: -15,
+            duration: 0.35,
+            ease: "power2.in"
+        })
+        // Faza 2: Background change (15-55%)
+        .to(section, {
+            backgroundColor: "#000000",
+            duration: 0.4,
+            ease: "power1.inOut"
+        }, 0.15)
+        // Faza 3: Burst effect
+        .to(burst, {
+            width: 300,
+            height: 300,
+            opacity: 0.3,
+            duration: 0.2,
+            ease: "power2.out"
+        }, 0.25)
+        .to(burst, {
+            opacity: 0,
+            duration: 0.15
+        }, 0.45)
+        // Faza 4: Text fade (30-50%)
+        .to([title, desc], {
+            opacity: 0,
+            y: -20,
+            duration: 0.15,
+            ease: "power1.in"
+        }, 0.3)
+        .to([title, desc], {
+            opacity: 1,
+            y: 0,
+            duration: 0.15,
+            ease: "power1.out"
+        }, 0.45)
+        // Faza 5: Max entry (45-100%)
+        .to(canMax, {
+            opacity: 1,
+            scale: 1,
+            rotation: 0,
+            duration: 0.55,
+            ease: "back.out(1.2)"
+        }, 0.45);
         
         return; // Exit early për mobile
     }
