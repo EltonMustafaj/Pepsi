@@ -422,25 +422,34 @@ const initProducts = () => {
             });
         });
         
-        // Optional: Swipe support
+        // Optional: Swipe support - vetëm në product-visuals
+        const productVisuals = document.querySelector('.product-visuals');
         let touchStartX = 0;
+        let touchStartY = 0;
         let touchEndX = 0;
+        let touchEndY = 0;
         
-        section.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-        
-        section.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-        }, { passive: true });
+        if (productVisuals) {
+            productVisuals.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+                touchStartY = e.changedTouches[0].screenY;
+            }, { passive: true });
+            
+            productVisuals.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                touchEndY = e.changedTouches[0].screenY;
+                handleSwipe();
+            }, { passive: true });
+        }
         
         const handleSwipe = () => {
-            const swipeThreshold = 50;
-            const diff = touchStartX - touchEndX;
+            const swipeThreshold = 70; // Më i lartë për të mos interferuar me scroll
+            const diffX = touchStartX - touchEndX;
+            const diffY = touchStartY - touchEndY;
             
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
+            // Vetëm horizontal swipe (jo vertical scroll)
+            if (Math.abs(diffX) > swipeThreshold && Math.abs(diffX) > Math.abs(diffY) * 2) {
+                if (diffX > 0) {
                     // Swipe left - next
                     switchProduct('next');
                 } else {
@@ -631,22 +640,30 @@ if (CONFIG.isMobile()) {
     // Disable smooth scrolling on mobile for better performance
     document.documentElement.style.scrollBehavior = 'auto';
     
-    // Optimize scroll performance - pause heavy animations during scroll
+    // Optimize scroll performance me throttling
     let scrollTimeout;
-    let isScrolling = false;
+    let rafId = null;
     
     const handleScroll = () => {
-        if (!isScrolling) {
-            isScrolling = true;
-            // Optionally reduce animation complexity during scroll
-            document.body.style.pointerEvents = 'none';
+        // Cancel previous RAF
+        if (rafId) {
+            cancelAnimationFrame(rafId);
         }
         
-        clearTimeout(scrollTimeout);
-        scrollTimeout = setTimeout(() => {
-            isScrolling = false;
-            document.body.style.pointerEvents = 'auto';
-        }, 150);
+        // Use RAF për smooth performance
+        rafId = requestAnimationFrame(() => {
+            // Clear any existing timeout
+            clearTimeout(scrollTimeout);
+            
+            // Set new timeout për të resumuar pas scroll
+            scrollTimeout = setTimeout(() => {
+                // Refresh ScrollTrigger nëse nevojitet
+                if (typeof ScrollTrigger !== 'undefined') {
+                    ScrollTrigger.refresh();
+                }
+                rafId = null;
+            }, 150);
+        });
     };
     
     window.addEventListener('scroll', handleScroll, { passive: true });

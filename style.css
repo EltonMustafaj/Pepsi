@@ -36,8 +36,7 @@ body {
     width: 100%;
     line-height: 1.6;
     -webkit-overflow-scrolling: touch; /* Smooth scrolling në iOS */
-    overscroll-behavior-y: none; /* Prevent bounce effect që mund të shkaktojë lag */
-    touch-action: pan-y; /* Lejo vetëm vertical scrolling */
+    overscroll-behavior-y: contain; /* Më mirë se none për scroll */
 }
 
 /* Nav */
@@ -482,6 +481,7 @@ nav:hover {
     display: flex;
     justify-content: center;
     align-items: center;
+    touch-action: pan-y pinch-zoom; /* Lejo vertical scroll dhe zoom */
 }
 
 .can {
