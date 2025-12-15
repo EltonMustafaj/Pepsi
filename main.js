@@ -5,7 +5,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 // Configuration
 const CONFIG = {
-    isMobile: () => window.innerWidth <= 768,
+    isMobile: () => window.innerWidth <= 768 || 'ontouchstart' in window,
     bubbleInterval: 500,
     logoSize: { desktop: 250, mobile: 180 },
     scrollLength: { desktop: 2500, mobile: 1500 }
@@ -15,7 +15,7 @@ const CONFIG = {
 const initHero = () => {
     const tl = gsap.timeline();
 
-    // Starburst Animation
+    // Starburst Animation (më i thjeshtë në mobile)
     gsap.from(".starburst", {
         scale: 0,
         rotation: 0,
@@ -23,21 +23,25 @@ const initHero = () => {
         ease: "power2.out"
     });
 
-    gsap.to(".starburst", {
-        rotation: 360,
-        duration: 60,
-        repeat: -1,
-        ease: "none"
-    });
+    if (!CONFIG.isMobile()) {
+        gsap.to(".starburst", {
+            rotation: 360,
+            duration: 60,
+            repeat: -1,
+            ease: "none"
+        });
+    }
 
-    // Light Rays Animation
-    gsap.to(".ray", {
-        rotation: 360,
-        duration: 20,
-        repeat: -1,
-        ease: "none",
-        stagger: 0.5
-    });
+    // Light Rays Animation (vetëm desktop)
+    if (!CONFIG.isMobile()) {
+        gsap.to(".ray", {
+            rotation: 360,
+            duration: 20,
+            repeat: -1,
+            ease: "none",
+            stagger: 0.5
+        });
+    }
 
     // Background & Bubbles with pulse
     tl.to(".bg-overlay", {
@@ -288,9 +292,80 @@ const initProducts = () => {
         return;
     }
 
-    // Mobile adjustment for scroll length and scrub speed
-    const scrollLength = CONFIG.isMobile() ? "+=1200" : "+=2500";
-    const scrubSpeed = CONFIG.isMobile() ? 0.5 : 1; // Më i shpejtë për mobile
+    const isMobileDevice = CONFIG.isMobile();
+    console.log('Device type:', isMobileDevice ? 'Mobile' : 'Desktop');
+
+    // MOBILE: Versioni i thjeshtë pa pinning
+    if (isMobileDevice) {
+        // Animacion i thjeshtë me scroll trigger pa scrub
+        gsap.fromTo(canBlue, 
+            { x: 0, opacity: 1, scale: 1 },
+            {
+                x: -150,
+                opacity: 0,
+                scale: 0.8,
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top center",
+                    end: "center center",
+                    scrub: 0.3,
+                }
+            }
+        );
+        
+        gsap.fromTo(section,
+            { backgroundColor: "#004B93" },
+            {
+                backgroundColor: "#000000",
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top center",
+                    end: "center center",
+                    scrub: 0.3,
+                }
+            }
+        );
+        
+        // Text change on scroll
+        ScrollTrigger.create({
+            trigger: section,
+            start: "top center",
+            onEnter: () => {
+                gsap.to([title, desc], {
+                    opacity: 0,
+                    duration: 0.3,
+                    onComplete: () => {
+                        title.innerText = "MAKSIMUM ENERGJI";
+                        desc.innerText = "Guxo për më shumë. Zero Sheqer.";
+                        title.style.color = "#E32934";
+                        gsap.to([title, desc], { opacity: 1, duration: 0.3 });
+                    }
+                });
+            },
+            once: true
+        });
+        
+        gsap.fromTo(canMax,
+            { x: 150, opacity: 0, scale: 0.8 },
+            {
+                x: 0,
+                opacity: 1,
+                scale: 1,
+                scrollTrigger: {
+                    trigger: section,
+                    start: "center center",
+                    end: "bottom center",
+                    scrub: 0.3,
+                }
+            }
+        );
+        
+        return; // Exit early për mobile
+    }
+
+    // DESKTOP: Versioni kompleks me pinning
+    const scrollLength = "+=2500";
+    const scrubSpeed = 1;
 
     const tl = gsap.timeline({
         scrollTrigger: {
@@ -299,7 +374,7 @@ const initProducts = () => {
             end: scrollLength,
             scrub: scrubSpeed,
             pin: true,
-            anticipatePin: 1, // Parashiko pin-in për performancë më të mirë
+            anticipatePin: 1,
         }
     });
 
@@ -420,6 +495,33 @@ const init = () => {
         initBubbles();
         initProducts();
         initLiquid();
+        
+        // Refresh ScrollTrigger pas ngarkimit të imazheve
+        const images = document.querySelectorAll('img');
+        let loadedImages = 0;
+        const totalImages = images.length;
+        
+        if (totalImages > 0) {
+            images.forEach(img => {
+                if (img.complete) {
+                    loadedImages++;
+                } else {
+                    img.addEventListener('load', () => {
+                        loadedImages++;
+                        if (loadedImages === totalImages) {
+                            ScrollTrigger.refresh();
+                            console.log('Images loaded, ScrollTrigger refreshed');
+                        }
+                    });
+                }
+            });
+            
+            // Nëse të gjithë imazhet janë ngarkuar tashmë
+            if (loadedImages === totalImages) {
+                ScrollTrigger.refresh();
+                console.log('All images already loaded');
+            }
+        }
     } catch (error) {
         console.error('Initialization error:', error);
     }

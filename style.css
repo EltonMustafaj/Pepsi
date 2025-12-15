@@ -37,6 +37,7 @@ body {
     line-height: 1.6;
     -webkit-overflow-scrolling: touch; /* Smooth scrolling në iOS */
     overscroll-behavior-y: none; /* Prevent bounce effect që mund të shkaktojë lag */
+    touch-action: pan-y; /* Lejo vetëm vertical scrolling */
 }
 
 /* Nav */
@@ -510,6 +511,19 @@ nav:hover {
     transform: translateX(100px) rotate(10deg);
 }
 
+/* Mobile: Fix can positioning */
+@media (max-width: 768px) {
+    #can-blue {
+        position: absolute;
+        transform: translateX(0) translateZ(0);
+    }
+    
+    #can-max {
+        position: absolute;
+        transform: translateX(150px) translateZ(0);
+    }
+}
+
 /* SECTION 3: EXPERIENCE (Footer) */
 #experience {
     position: relative;
@@ -669,7 +683,7 @@ nav:hover {
     #products {
         height: auto;
         /* Let it grow */
-        min-height: 100vh;
+        min-height: 150vh; /* Më shumë hapësirë për scroll në mobile */
         padding: 50px 0;
     }
     
@@ -677,6 +691,14 @@ nav:hover {
     .can, .product-info, #hero-logo, .word {
         transform: translateZ(0);
         -webkit-transform: translateZ(0);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+    }
+    
+    /* Siguro që cans janë të dukshme në mobile */
+    .product-visuals {
+        position: relative;
+        overflow: visible;
     }
 
     .product-container {
