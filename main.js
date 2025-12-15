@@ -218,13 +218,15 @@ const initParticles = () => {
         setTimeout(() => particle.remove(), 5000);
     };
     
-    // Create initial particles
-    for (let i = 0; i < 30; i++) {
+    // Create initial particles (më pak në mobile)
+    const particleCount = CONFIG.isMobile() ? 15 : 30;
+    for (let i = 0; i < particleCount; i++) {
         setTimeout(createParticle, i * 100);
     }
     
-    // Keep creating particles
-    setInterval(createParticle, 300);
+    // Keep creating particles (më rrallë në mobile)
+    const particleInterval = CONFIG.isMobile() ? 600 : 300;
+    setInterval(createParticle, particleInterval);
 };
 
 // --- BUBBLES SYSTEM ---
@@ -233,7 +235,7 @@ const initBubbles = () => {
     if (!container) return;
     
     let bubbleCount = 0;
-    const MAX_BUBBLES = 15; // Limit for performance
+    const MAX_BUBBLES = CONFIG.isMobile() ? 8 : 15; // Më pak bubble në mobile
     
     const createBubble = () => {
         if (bubbleCount >= MAX_BUBBLES) return;
@@ -286,27 +288,30 @@ const initProducts = () => {
         return;
     }
 
-    // Mobile adjustment for scroll length
-    const scrollLength = CONFIG.isMobile() ? "+=1500" : "+=2500";
+    // Mobile adjustment for scroll length and scrub speed
+    const scrollLength = CONFIG.isMobile() ? "+=1200" : "+=2500";
+    const scrubSpeed = CONFIG.isMobile() ? 0.5 : 1; // Më i shpejtë për mobile
 
     const tl = gsap.timeline({
         scrollTrigger: {
             trigger: section,
             start: "top top",
             end: scrollLength,
-            scrub: 1,
+            scrub: scrubSpeed,
             pin: true,
+            anticipatePin: 1, // Parashiko pin-in për performancë më të mirë
         }
     });
 
     // Phase 1: Blue Exit
     tl.to(canBlue, {
         x: -200,
-        rotation: -45,
+        rotation: CONFIG.isMobile() ? 0 : -45, // Më pak rotation në mobile
         scale: 0.6,
         opacity: 0,
-        filter: "blur(10px)",
-        duration: 1.5
+        filter: CONFIG.isMobile() ? "blur(5px)" : "blur(10px)", // Më pak blur në mobile
+        duration: 1.5,
+        force3D: true // Hardware acceleration
     })
         // Phase 2: Atmosphere Change (Burst)
         .to(section, {
@@ -314,11 +319,12 @@ const initProducts = () => {
             duration: 1.5
         }, "<")
         .to(burst, {
-            width: 800,
-            height: 800,
+            width: CONFIG.isMobile() ? 400 : 800, // Më i vogël në mobile
+            height: CONFIG.isMobile() ? 400 : 800,
             opacity: 0.4,
             duration: 1,
-            ease: "power1.out"
+            ease: "power1.out",
+            force3D: true
         }, "<")
         .to(burst, {
             opacity: 0,
@@ -330,6 +336,7 @@ const initProducts = () => {
             y: -50,
             opacity: 0,
             duration: 0.5,
+            force3D: true,
             onComplete: () => {
                 title.innerText = "MAKSIMUM ENERGJI";
                 desc.innerText = "Guxo për më shumë. Zero Sheqer.";
@@ -341,7 +348,8 @@ const initProducts = () => {
             opacity: 1,
             scale: 1.1, // Slight pop
             duration: 0.5,
-            ease: "back.out(1.7)"
+            ease: "back.out(1.7)",
+            force3D: true
         })
 
         // Phase 4: Max Entry
@@ -351,7 +359,8 @@ const initProducts = () => {
             rotation: 0,
             scale: 1, // Standard size
             duration: 1.5,
-            ease: "elastic.out(1, 0.5)"
+            ease: CONFIG.isMobile() ? "power2.out" : "elastic.out(1, 0.5)", // Elastic ease mund të jetë i rëndë në mobile
+            force3D: true
         }, "-=1");
 };
 
@@ -423,7 +432,33 @@ window.addEventListener('resize', () => {
     resizeTimer = setTimeout(() => {
         ScrollTrigger.refresh();
     }, 250);
-});
+}, { passive: true });
+
+// Disable parallax effects on mobile for better performance
+if (CONFIG.isMobile()) {
+    // Disable smooth scrolling on mobile for better performance
+    document.documentElement.style.scrollBehavior = 'auto';
+    
+    // Optimize scroll performance - pause heavy animations during scroll
+    let scrollTimeout;
+    let isScrolling = false;
+    
+    const handleScroll = () => {
+        if (!isScrolling) {
+            isScrolling = true;
+            // Optionally reduce animation complexity during scroll
+            document.body.style.pointerEvents = 'none';
+        }
+        
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            isScrolling = false;
+            document.body.style.pointerEvents = 'auto';
+        }, 150);
+    };
+    
+    window.addEventListener('scroll', handleScroll, { passive: true });
+}
 
 // Start when DOM is ready
 if (document.readyState === 'loading') {

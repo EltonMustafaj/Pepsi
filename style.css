@@ -19,6 +19,13 @@ html {
     scroll-behavior: smooth;
 }
 
+/* Optimizim për smooth scrolling në mobile */
+@media (max-width: 768px) {
+    html {
+        scroll-behavior: auto; /* Më i shpejtë në mobile */
+    }
+}
+
 body {
     margin: 0;
     padding: 0;
@@ -28,6 +35,8 @@ body {
     overflow-x: hidden;
     width: 100%;
     line-height: 1.6;
+    -webkit-overflow-scrolling: touch; /* Smooth scrolling në iOS */
+    overscroll-behavior-y: none; /* Prevent bounce effect që mund të shkaktojë lag */
 }
 
 /* Nav */
@@ -283,6 +292,7 @@ nav:hover {
     display: block;
     filter: drop-shadow(0 0 50px rgba(0, 75, 147, 0.8));
     will-change: transform;
+    transform: translateZ(0); /* Hardware acceleration */
     position: relative;
     z-index: 1;
     transition: filter 0.3s ease;
@@ -448,6 +458,7 @@ nav:hover {
 .product-info {
     flex: 1;
     color: white;
+    will-change: opacity, transform;
 }
 
 .product-info h2 {
@@ -477,6 +488,8 @@ nav:hover {
     height: 450px;
     object-fit: contain;
     filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.6));
+    will-change: transform, opacity;
+    transform: translateZ(0); /* Hardware acceleration */
 }
 
 .burst-effect {
@@ -642,6 +655,15 @@ nav:hover {
     .ray {
         height: 30%;
     }
+    
+    /* Disable hover effects on mobile */
+    #hero-logo:hover,
+    #glass-img:hover,
+    .logo-text:hover,
+    .social-links a:hover {
+        transform: none;
+        filter: inherit;
+    }
 
     /* Products - Stack them */
     #products {
@@ -649,6 +671,12 @@ nav:hover {
         /* Let it grow */
         min-height: 100vh;
         padding: 50px 0;
+    }
+    
+    /* Hardware acceleration për elementet e animuara */
+    .can, .product-info, #hero-logo, .word {
+        transform: translateZ(0);
+        -webkit-transform: translateZ(0);
     }
 
     .product-container {
