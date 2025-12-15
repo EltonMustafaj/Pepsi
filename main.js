@@ -223,14 +223,24 @@ const initParticles = () => {
     };
     
     // Create initial particles (më pak në mobile)
-    const particleCount = CONFIG.isMobile() ? 15 : 30;
+    const particleCount = CONFIG.isMobile() ? 10 : 30;
     for (let i = 0; i < particleCount; i++) {
-        setTimeout(createParticle, i * 100);
+        setTimeout(createParticle, i * 150);
     }
     
     // Keep creating particles (më rrallë në mobile)
-    const particleInterval = CONFIG.isMobile() ? 600 : 300;
-    setInterval(createParticle, particleInterval);
+    const particleInterval = CONFIG.isMobile() ? 1000 : 300;
+    const particleTimer = setInterval(createParticle, particleInterval);
+    
+    // Cleanup on mobile për performancë
+    if (CONFIG.isMobile()) {
+        const stopParticlesOnScroll = () => {
+            if (window.scrollY > window.innerHeight * 1.5) {
+                clearInterval(particleTimer);
+            }
+        };
+        window.addEventListener('scroll', stopParticlesOnScroll, { passive: true, once: true });
+    }
 };
 
 // --- BUBBLES SYSTEM ---
@@ -273,8 +283,19 @@ const initBubbles = () => {
     };
 
     // Create bubbles periodically (less frequently on mobile)
-    const interval = CONFIG.isMobile() ? 800 : CONFIG.bubbleInterval;
-    setInterval(createBubble, interval);
+    const interval = CONFIG.isMobile() ? 1200 : CONFIG.bubbleInterval; // Më rrallë në mobile
+    const bubbleTimer = setInterval(createBubble, interval);
+    
+    // Cleanup on mobile për performancë
+    if (CONFIG.isMobile()) {
+        // Stop bubbles kur scrollon shumë larg nga hero
+        const stopBubblesOnScroll = () => {
+            if (window.scrollY > window.innerHeight * 1.5) {
+                clearInterval(bubbleTimer);
+            }
+        };
+        window.addEventListener('scroll', stopBubblesOnScroll, { passive: true, once: true });
+    }
 };
 
 // --- 2. PREMIUM PRODUCT TRANSITION ---

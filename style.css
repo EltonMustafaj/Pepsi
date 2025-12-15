@@ -444,6 +444,7 @@ nav:hover {
     align-items: center;
     justify-content: center;
     overflow: hidden;
+    contain: layout style paint; /* CSS containment për performancë */
 }
 
 .product-container {
