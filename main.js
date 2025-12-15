@@ -295,81 +295,160 @@ const initProducts = () => {
     const isMobileDevice = CONFIG.isMobile();
     console.log('Device type:', isMobileDevice ? 'Mobile' : 'Desktop');
 
-    // MOBILE: Versioni i thjeshtë pa pinning
+    // MOBILE: Versioni me shigjeta për navigim
     if (isMobileDevice) {
-        // Set initial states
-        gsap.set(canBlue, { x: 0, opacity: 1, scale: 1 });
-        gsap.set(canMax, { x: 0, opacity: 0, scale: 0.8 });
+        let currentProduct = 0; // 0 = blue, 1 = max
+        let isAnimating = false;
         
-        // Create a timeline for smoother transitions
-        const mobileTL = gsap.timeline({
-            scrollTrigger: {
-                trigger: section,
-                start: "top 70%", // Fill më herët
-                end: "bottom 30%", // Përfundon më vonë
-                scrub: 0.8, // Pak më smooth
-                markers: false, // Set to true për debugging
-                onUpdate: (self) => {
-                    // Update text në mesin e scroll-it
-                    if (self.progress > 0.35 && self.progress < 0.45) {
-                        if (title.innerText !== "MAKSIMUM ENERGJI") {
-                            title.innerText = "MAKSIMUM ENERGJI";
-                            desc.innerText = "Guxo për më shumë. Zero Sheqer.";
-                            title.style.color = "#E32934";
-                        }
-                    }
-                }
+        const products = [
+            {
+                can: canBlue,
+                title: "Zgjidh Shijen Tënde",
+                desc: "Klasikja e pandryshueshme.",
+                color: "#004B93",
+                bgColor: "#004B93"
+            },
+            {
+                can: canMax,
+                title: "MAKSIMUM ENERGJI",
+                desc: "Guxo për më shumë. Zero Sheqer.",
+                color: "#E32934",
+                bgColor: "#000000"
             }
+        ];
+        
+        // Set initial states
+        gsap.set(canBlue, { x: 0, opacity: 1, scale: 1, rotation: 0 });
+        gsap.set(canMax, { x: 0, opacity: 0, scale: 0.8, rotation: 0 });
+        gsap.set(section, { backgroundColor: products[0].bgColor });
+        
+        const switchProduct = (direction) => {
+            if (isAnimating) return;
+            
+            const nextProduct = direction === 'next' ? 
+                (currentProduct + 1) % 2 : 
+                (currentProduct - 1 + 2) % 2;
+            
+            if (nextProduct === currentProduct) return;
+            
+            isAnimating = true;
+            const current = products[currentProduct];
+            const next = products[nextProduct];
+            
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    currentProduct = nextProduct;
+                    isAnimating = false;
+                    
+                    // Update dots
+                    document.querySelectorAll('.dot').forEach((dot, idx) => {
+                        dot.classList.toggle('active', idx === currentProduct);
+                    });
+                }
+            });
+            
+            // Animacion
+            tl.to(current.can, {
+                x: direction === 'next' ? -100 : 100,
+                opacity: 0,
+                scale: 0.7,
+                rotation: direction === 'next' ? -20 : 20,
+                duration: 0.4,
+                ease: "power2.in"
+            })
+            .to(section, {
+                backgroundColor: next.bgColor,
+                duration: 0.3,
+                ease: "power1.inOut"
+            }, 0.1)
+            .to(burst, {
+                width: 300,
+                height: 300,
+                opacity: 0.4,
+                duration: 0.2,
+                ease: "power2.out"
+            }, 0.15)
+            .to(burst, {
+                opacity: 0,
+                width: 0,
+                height: 0,
+                duration: 0.2
+            }, 0.35)
+            .to([title, desc], {
+                opacity: 0,
+                y: -15,
+                duration: 0.2,
+                ease: "power1.in",
+                onComplete: () => {
+                    title.innerText = next.title;
+                    desc.innerText = next.desc;
+                    title.style.color = next.color;
+                }
+            }, 0.2)
+            .to([title, desc], {
+                opacity: 1,
+                y: 0,
+                duration: 0.3,
+                ease: "power1.out"
+            }, 0.4)
+            .to(next.can, {
+                x: 0,
+                opacity: 1,
+                scale: 1,
+                rotation: 0,
+                duration: 0.5,
+                ease: "back.out(1.5)"
+            }, 0.3);
+        };
+        
+        // Arrow button handlers
+        const leftArrow = document.querySelector('.product-arrow-left');
+        const rightArrow = document.querySelector('.product-arrow-right');
+        
+        if (leftArrow) {
+            leftArrow.addEventListener('click', () => switchProduct('prev'));
+        }
+        
+        if (rightArrow) {
+            rightArrow.addEventListener('click', () => switchProduct('next'));
+        }
+        
+        // Dot click handlers
+        document.querySelectorAll('.dot').forEach((dot, idx) => {
+            dot.addEventListener('click', () => {
+                if (idx !== currentProduct && !isAnimating) {
+                    switchProduct(idx > currentProduct ? 'next' : 'prev');
+                }
+            });
         });
         
-        // Faza 1: Blue exit (0-35%)
-        mobileTL.to(canBlue, {
-            x: -120,
-            opacity: 0,
-            scale: 0.6,
-            rotation: -15,
-            duration: 0.35,
-            ease: "power2.in"
-        })
-        // Faza 2: Background change (15-55%)
-        .to(section, {
-            backgroundColor: "#000000",
-            duration: 0.4,
-            ease: "power1.inOut"
-        }, 0.15)
-        // Faza 3: Burst effect
-        .to(burst, {
-            width: 300,
-            height: 300,
-            opacity: 0.3,
-            duration: 0.2,
-            ease: "power2.out"
-        }, 0.25)
-        .to(burst, {
-            opacity: 0,
-            duration: 0.15
-        }, 0.45)
-        // Faza 4: Text fade (30-50%)
-        .to([title, desc], {
-            opacity: 0,
-            y: -20,
-            duration: 0.15,
-            ease: "power1.in"
-        }, 0.3)
-        .to([title, desc], {
-            opacity: 1,
-            y: 0,
-            duration: 0.15,
-            ease: "power1.out"
-        }, 0.45)
-        // Faza 5: Max entry (45-100%)
-        .to(canMax, {
-            opacity: 1,
-            scale: 1,
-            rotation: 0,
-            duration: 0.55,
-            ease: "back.out(1.2)"
-        }, 0.45);
+        // Optional: Swipe support
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        section.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        
+        section.addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        }, { passive: true });
+        
+        const handleSwipe = () => {
+            const swipeThreshold = 50;
+            const diff = touchStartX - touchEndX;
+            
+            if (Math.abs(diff) > swipeThreshold) {
+                if (diff > 0) {
+                    // Swipe left - next
+                    switchProduct('next');
+                } else {
+                    // Swipe right - prev
+                    switchProduct('prev');
+                }
+            }
+        };
         
         return; // Exit early për mobile
     }

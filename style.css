@@ -511,6 +511,73 @@ nav:hover {
     transform: translateX(100px) rotate(10deg);
 }
 
+/* Product Navigation Arrows - Mobile Only */
+.product-arrow {
+    display: none;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 50%;
+    width: 55px;
+    height: 55px;
+    cursor: pointer;
+    z-index: 10;
+    color: white;
+    transition: all 0.3s ease;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.product-arrow:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.product-arrow:active {
+    transform: translateY(-50%) scale(0.9);
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.product-arrow-left {
+    left: 10px;
+}
+
+.product-arrow-right {
+    right: 10px;
+}
+
+/* Product Dots Indicator */
+.product-dots {
+    display: none;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 20px;
+    z-index: 10;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.dot.active {
+    background: white;
+    border-color: rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    transform: scale(1.2);
+}
+
 /* Mobile: Fix can positioning */
 @media (max-width: 768px) {
     .can {
@@ -527,6 +594,15 @@ nav:hover {
     
     #can-max {
         z-index: 1;
+    }
+    
+    /* Show arrows and dots on mobile */
+    .product-arrow {
+        display: flex;
+    }
+    
+    .product-dots {
+        display: flex;
     }
 }
 
@@ -723,6 +799,7 @@ nav:hover {
         margin-top: 30px;
         width: 100%;
         position: relative;
+        padding: 0 70px; /* Hapësirë për shigjetat */
     }
 
     .can {
